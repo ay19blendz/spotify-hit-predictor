@@ -239,7 +239,7 @@ spotify-hit-predictor/
 <td align="center"><b>Ali</b></td>
 <td align="center"><b>Ginny Li</b></td>
 <td align="center"><b>Grace Kim</b></td>
-<td align="center"><b>Kate Higgins</b></td>
+<td align="center"><b>Kate Higginbotham</b></td>
 <td align="center"><b>Molly Gin</b></td>
 </tr>
 </table>
