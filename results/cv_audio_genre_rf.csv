@@ -1,0 +1,5 @@
+params,mean_test_score,std_test_score,rank_test_score
+"{'clf__max_features': 0.1, 'clf__min_samples_leaf': 5}",0.47396290806401736,0.020805984818034785,2
+"{'clf__max_features': 0.1, 'clf__min_samples_leaf': 20}",0.4509494910512495,0.022889002564153257,4
+"{'clf__max_features': 0.3, 'clf__min_samples_leaf': 5}",0.4756238790498162,0.01910930868883587,1
+"{'clf__max_features': 0.3, 'clf__min_samples_leaf': 20}",0.45947296114268577,0.01995024484756823,3

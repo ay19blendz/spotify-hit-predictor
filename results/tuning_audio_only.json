@@ -1,0 +1,19 @@
+{
+  "logreg": {
+    "best_params": {
+      "C": 1.0,
+      "l1_ratio": 1.0
+    },
+    "cv_ap": 0.1942574466791175,
+    "minutes": 0.59
+  },
+  "gbm": {
+    "best_params": {
+      "l2_regularization": 1.0,
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 15
+    },
+    "cv_ap": 0.25012735586169155,
+    "minutes": 0.67
+  }
+}

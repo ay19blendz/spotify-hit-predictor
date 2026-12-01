@@ -1,0 +1,50 @@
+{
+  "baseline": {
+    "best_params": {},
+    "cv_ap": null,
+    "minutes": 0.0
+  },
+  "logreg": {
+    "best_params": {
+      "C": 1.0,
+      "l1_ratio": 1.0
+    },
+    "cv_ap": 0.44200674929949335,
+    "minutes": 13.74
+  },
+  "cart": {
+    "best_params": {
+      "max_depth": null,
+      "min_samples_leaf": 50
+    },
+    "cv_ap": 0.37706240864656226,
+    "minutes": 0.89
+  },
+  "rf": {
+    "best_params": {
+      "max_features": 0.3,
+      "min_samples_leaf": 5
+    },
+    "cv_ap": 0.4756238790498162,
+    "minutes": 15.51
+  },
+  "gbm": {
+    "best_params": {
+      "l2_regularization": 1.0,
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 63
+    },
+    "cv_ap": 0.4870188141996154,
+    "minutes": 3.86
+  },
+  "mlp": {
+    "best_params": {
+      "alpha": 0.0001,
+      "hidden_layer_sizes": [
+        64
+      ]
+    },
+    "cv_ap": 0.4729754658172173,
+    "minutes": 0.87
+  }
+}

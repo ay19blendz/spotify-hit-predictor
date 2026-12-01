@@ -1,0 +1,5 @@
+step,rows_before,rows_after,removed
+Drop rows with missing artist/album/title,114000,113999,1
+"Drop broken audio analysis (tempo=0, duration=0, or time_signature=0)",113999,113836,163
+Collapse same track_id listed under multiple genres,113836,89578,24258
+Keep most popular version of re-released songs (same title + artist),89578,74377,15201

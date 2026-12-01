@@ -1,0 +1,5 @@
+params,mean_test_score,std_test_score,rank_test_score
+"{'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (64,)}",0.4729754658172173,0.012907199694265762,1
+"{'clf__alpha': 0.0001, 'clf__hidden_layer_sizes': (128, 64)}",0.46956273959627415,0.015193732587604664,3
+"{'clf__alpha': 0.01, 'clf__hidden_layer_sizes': (64,)}",0.4723759798337441,0.014334568007219894,2
+"{'clf__alpha': 0.01, 'clf__hidden_layer_sizes': (128, 64)}",0.4686570422058372,0.014209226889378621,4

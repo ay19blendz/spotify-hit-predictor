@@ -1,0 +1,9 @@
+params,mean_test_score,std_test_score,rank_test_score
+"{'clf__l2_regularization': 0.0, 'clf__learning_rate': 0.05, 'clf__max_leaf_nodes': 15}",0.24930189459088953,0.008830055769598413,2
+"{'clf__l2_regularization': 0.0, 'clf__learning_rate': 0.05, 'clf__max_leaf_nodes': 63}",0.24860322885629188,0.008170002815400902,5
+"{'clf__l2_regularization': 0.0, 'clf__learning_rate': 0.1, 'clf__max_leaf_nodes': 15}",0.24671476601008643,0.010215028646667838,7
+"{'clf__l2_regularization': 0.0, 'clf__learning_rate': 0.1, 'clf__max_leaf_nodes': 63}",0.24512868861206044,0.009780721330216256,8
+"{'clf__l2_regularization': 1.0, 'clf__learning_rate': 0.05, 'clf__max_leaf_nodes': 15}",0.25012735586169155,0.009561523439297696,1
+"{'clf__l2_regularization': 1.0, 'clf__learning_rate': 0.05, 'clf__max_leaf_nodes': 63}",0.2489147967014019,0.009501804045616487,4
+"{'clf__l2_regularization': 1.0, 'clf__learning_rate': 0.1, 'clf__max_leaf_nodes': 15}",0.24902599210498524,0.0073726603024087106,3
+"{'clf__l2_regularization': 1.0, 'clf__learning_rate': 0.1, 'clf__max_leaf_nodes': 63}",0.24842900320405933,0.011802661526124324,6
