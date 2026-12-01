@@ -1,110 +1,243 @@
-# Can a Demo Sound Like a Hit? Predicting Spotify Hits from Audio Features
+<p align="center">
+  <img src="figures/banner.png" alt="Can a demo sound like a hit?" width="100%">
+</p>
 
-**IEOR 142A · Fall 2026 · Team project**
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/scikit--learn-ML-F7931E?logo=scikitlearn&logoColor=white" alt="scikit-learn">
+  <img src="https://img.shields.io/badge/Jupyter-interactive-F37626?logo=jupyter&logoColor=white" alt="Jupyter">
+  <img src="https://img.shields.io/badge/data-74k%20songs-1DB954?logo=spotify&logoColor=white" alt="74k songs">
+  <img src="https://img.shields.io/badge/IEOR%20142A-Fall%202026-003262" alt="IEOR 142A">
+</p>
 
-*Team: (names here)*
+<p align="center">
+  <b>We trained 6 models on 74,000 Spotify songs to answer one question:<br>
+  can you tell a song will be a hit just from how it sounds?</b>
+</p>
 
-> Code, notebooks and write-up drafted with AI assistance (Claude), as permitted for this project. All results are reproducible from this repo.
+<p align="center">
+  <a href="#-tldr">TL;DR</a> ·
+  <a href="#-results">Results</a> ·
+  <a href="#-the-notebooks">Notebooks</a> ·
+  <a href="#-run-it-yourself">Run it</a> ·
+  <a href="#-how-we-did-it">How we did it</a> ·
+  <a href="#-faq">FAQ</a>
+</p>
 
-Record labels and indie artists want to know whether a new track has the ingredients of a hit *before* spending on marketing. We frame this as supervised classification: given a track's audio features and genre, predict whether its Spotify popularity reaches **60+** (roughly the top 12% of tracks). We compare five model families, translate predictions into a promote/don't-promote profit decision, audit fairness toward niche genres, and validate against the Billboard Hot 100.
+---
 
-![PR curves](figures/03_pr_roc_curves.png)
+## ⚡ TL;DR
 
-## Key results
+> **Kind of, yes.** Our best model's top 10% picks are hits **4.8x more often than random**. But the sound of a song is the *smallest* piece of the puzzle. Genre matters more, and **who the artist is** matters most.
 
-Test set = 14,876 tracks by **3,446 artists never seen in training** (artist-grouped split).
+<p align="center">
+  <img src="figures/readme_staircase.png" alt="Each layer of information improves prediction" width="85%">
+</p>
 
-| Model | Test PR-AUC [95% CI] | ROC-AUC | Precision in top 10% | Lift@10% | Profit / 1,000 tracks* |
-|---|---|---|---|---|---|
-| Genre baseline (no audio) | 0.490 [0.42, 0.56] | 0.879 | 57.0% | 4.7x | $2.12M |
-| Logistic regression (L1) | 0.500 [0.44, 0.57] | 0.884 | 56.7% | 4.7x | $2.15M |
-| Decision tree (CART) | 0.466 [0.39, 0.54] | 0.818 | 49.7% | 4.1x | $1.68M |
-| Random forest | 0.569 [0.50, 0.64] | 0.886 | 57.4% | 4.8x | $2.26M |
-| **Gradient boosting** (recommended) | **0.566 [0.49, 0.64]** | **0.896** | **57.8%** | **4.8x** | **$2.26M** |
-| Neural net (MLP) | 0.576 [0.50, 0.66] | 0.896 | 58.8% | 4.9x | $2.25M |
+Each bar adds one more thing the model gets to know. Sound alone gets you a little past random. Add genre and it gets good. Add the artist's track record and it gets *really* good.
 
-<sub>*Promote a track for $10k; a promoted hit returns $50k. "Promote everything" loses $4.0M per 1,000 tracks. Thresholds chosen on out-of-fold training predictions. CIs from a 1,000-draw cluster bootstrap over artists. Random guessing: PR-AUC 0.12.</sub>
+---
 
-**Findings**
+## 🎯 The problem
 
-1. **Most of what's predictable is genre.** A genre-only lookup already gets lift 4.7x. Audio adds about **+0.08 PR-AUC**, and only nonlinear models (boosting, forest, MLP) extract it. Those three are statistically tied; logistic regression barely beats the baseline.
-2. **Who you are beats what you sound like.** Audio explains ~7% of popularity variance, genre ~40%, the artist's other songs ~61%. Adding an artist's track record lifts boosting from 0.57 to **0.69** PR-AUC (Scenario B).
-3. **Hit "recipe"** (partial dependence): 3 to 3.5 minutes, loud but not maxed out (≈ -4 dB), has vocals, not extreme energy.
-4. **Fairness surprise.** Real hits in niche/instrumental music are flagged only ~0.6 to 0.7x as often as mainstream hits. Removing genre does *not* fix this: the audio-only model has the same disparity ratio and catches half as many niche hits. The penalty comes from the sound itself; genre-aware ranking is the better mitigation.
-5. **External validation.** Without ever seeing chart data, the models rank Billboard Hot 100 songs at ROC-AUC ≈ 0.84.
-6. **Label noise exists.** Some top "false alarms" are famous songs (e.g. Lana Del Rey's "Born To Die") that appear in the dataset only as compilation copies with popularity near 0.
+Labels sign artists and spend thousands promoting each release, but most songs flop. If you could score a demo **before** spending money on it, you'd waste a lot less. That's our setup:
 
-## Notebooks
-
-Read them in order. They render on GitHub with outputs; run them in Jupyter to use the widgets (sliders and dropdowns).
-
-| Notebook | What's inside |
+| | |
 |---|---|
-| [`00_data_sourcing_and_cleaning`](notebooks/00_data_sourcing_and_cleaning.ipynb) | Sources, data dictionary, removing ~35% duplicate/re-release rows, hit definition, Billboard cross-check |
-| [`01_eda`](notebooks/01_eda.ipynb) | Hits vs non-hits, genre effects, correlations, "what explains popularity". **Interactive:** feature explorer, 2D scatter, genre fingerprint |
-| [`02_modeling`](notebooks/02_modeling.ipynb) | Artist-grouped split, preprocessing, how each model works, grid searches with 5-fold grouped CV, coefficients, tree, ablations |
-| [`03_evaluation_and_impact`](notebooks/03_evaluation_and_impact.ipynb) | Test metrics, bootstrap CIs, calibration, profit model, permutation importance, partial dependence, fairness audit, Billboard validation, Scenario B, error analysis, impact and limitations. **Interactive:** cost/revenue what-if |
-| [`04_hit_predictor_playground`](notebooks/04_hit_predictor_playground.ipynb) | **Interactive:** design a track with sliders, sweep one feature, look up a real song, find the nearest real hits |
+| **Input** | 14 audio features Spotify computes for every track (danceability, energy, loudness, tempo, ...) + genre |
+| **Output** | Probability the track becomes a **hit** (Spotify popularity ≥ 60, roughly the top 12%) |
+| **Twist** | The test set only has **artists the model has never seen**, just like a real demo from a new artist |
 
-## Quick start
+---
+
+## 📊 Results
+
+<table>
+<tr>
+<td width="50%"><img src="figures/03_pr_roc_curves.png" alt="PR and ROC curves"></td>
+<td width="50%"><img src="figures/03_bootstrap_ci.png" alt="Bootstrap confidence intervals"></td>
+</tr>
+</table>
+
+| Model | PR-AUC ↑ | Hits in our top 10% | Profit per 1,000 songs* |
+|---|:---:|:---:|:---:|
+| 🎲 Random guessing | 0.12 | 12% | (promote all: **-$4.0M**) |
+| 🏷️ Genre only (baseline) | 0.49 | 57% | $2.12M |
+| 📈 Logistic regression | 0.50 | 57% | $2.15M |
+| 🌳 Decision tree | 0.47 | 50% | $1.68M |
+| 🌲 Random forest | 0.57 | 57% | **$2.26M** |
+| 🚀 **Gradient boosting** ⭐ | **0.57** | **58%** | **$2.26M** |
+| 🧠 Neural net | **0.58** | **59%** | $2.25M |
+
+<sub>*If promoting a song costs $10k and a hit brings in $50k. Test set: 14,876 songs by 3,446 artists the models never saw. ⭐ = our pick: tied for best, plus it gives honest probabilities and is easy to explain.</sub>
+
+### 🔥 Five things we learned
+
+**1. The sound of a hit is real, but quiet.** Hits tend to be **3 to 3.5 minutes long**, **loud but not maxed out**, **have vocals**, and avoid extreme energy. No single feature separates hits from flops, but together they add real signal on top of genre.
+
+<p align="center"><img src="figures/03_partial_dependence.png" alt="Partial dependence" width="90%"></p>
+
+**2. Fancy models win, but only a little.** Boosting, random forest and the neural net all tie at ~0.57. Logistic regression barely beats "just look at the genre." The extra signal in audio is *nonlinear* (sweet spots, not "more is better"), so linear models miss it.
+
+**3. It's (mostly) about who you are.** Knowing an artist's other songs explains **61%** of a song's popularity. Genre explains 40%. The audio explains **7%**.
+
+<p align="center"><img src="figures/01_what_explains_popularity.png" alt="What explains popularity" width="75%"></p>
+
+**4. Plot twist on fairness.** We expected genre to be the thing that makes the model ignore niche music like jazz or classical. Nope. Real niche hits get flagged only ~0.6 to 0.7x as often as mainstream hits **with or without** genre. The penalty comes from the *sound* (instrumental, acoustic), and removing genre actually makes it **worse** for niche artists.
+
+<p align="center"><img src="figures/03_fairness_recall.png" alt="Fairness recall" width="75%"></p>
+
+**5. It works outside Spotify too.** The models never saw Billboard data, yet they rank **Billboard Hot 100** songs way above everything else (ROC-AUC ≈ 0.84).
+
+<details>
+<summary><b>😅 Bonus: when the model is right and the data is wrong</b></summary>
+<br>
+Some of the model's most confident "false alarms" are Lana Del Rey's <i>Born To Die</i>, <i>West Coast</i> and <i>Brooklyn Baby</i>. They're labeled flops because the dataset only has random compilation copies (popularity 0 to 6), not the real album versions. The model heard a hit. It was right.
+</details>
+
+---
+
+## 📓 The notebooks
+
+Read them in order. Each one opens with a short intro and ends with a link to the next.
+
+| | Notebook | What's inside | 🎛 |
+|:---:|---|---|:---:|
+| 🧹 | [**00 · Data**](notebooks/00_data_sourcing_and_cleaning.ipynb) | Where the data comes from, why a third of it was duplicates, how we define a "hit", Billboard sanity check | |
+| 🔍 | [**01 · EDA**](notebooks/01_eda.ipynb) | Do hits sound different? Genre effects, correlations, the artist effect | ✅ |
+| 🤖 | [**02 · Models**](notebooks/02_modeling.ipynb) | How each of the 6 models works (in plain English), tuning, cross-validation | |
+| 🏆 | [**03 · Results**](notebooks/03_evaluation_and_impact.ipynb) | Test scores, confidence intervals, $$$ decisions, what drives predictions, fairness, limitations | ✅ |
+| 🎚️ | [**04 · Playground**](notebooks/04_hit_predictor_playground.ipynb) | **Design your own track with sliders** and see if it's a hit. Look up real songs. | ✅ |
+
+🎛 = interactive widgets. GitHub shows a static preview; run the notebook (locally or in Colab) to play with them.
+
+<p align="center"><img src="figures/01_genre_hit_rates.png" alt="Hit rate by genre" width="60%"></p>
+
+---
+
+## 🚀 Run it yourself
+
+**Option A: Google Colab (no install).** Open any notebook above and click the **Open in Colab** badge at the top. The first cell grabs the repo for you.
+
+**Option B: on your laptop.**
 
 ```bash
-git clone <this-repo-url> && cd spotify-hit-predictor
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+git clone https://github.com/ay19blendz/spotify-hit-predictor.git
+cd spotify-hit-predictor
+python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-jupyter lab                                             # open notebooks/ and run top to bottom
+jupyter lab                                           # then open notebooks/
 ```
 
-All data and trained models are included, so every notebook runs in seconds. To reproduce everything from scratch (cleaning + all grid searches, about an hour on a 2-core machine):
+The data and trained models are already in the repo, so every notebook runs in **seconds**. Want to retrain everything from scratch? (about an hour)
 
 ```bash
 python scripts/run_pipeline.py
 ```
 
-or set `RETUNE = True` at the top of notebook 02. If you get a scikit-learn version warning when loading models, run the pipeline once to re-train them with your version.
+---
 
-## Methodology at a glance
+## 🛠 How we did it
 
-| Step | Choice | Why |
+<details>
+<summary><b>Data</b></summary>
+<br>
+
+| Source | What | Size |
 |---|---|---|
-| Target | `hit = popularity ≥ 60` (12% positive) | The real decision is binary (promote or not) |
-| Cleaning | One row per track ID; keep the most popular version of re-released songs; drop broken audio rows | Duplicates leak test labels into training; compilation copies have fake near-zero popularity |
-| Split | 80/20, **grouped by primary artist**, stratified | A new artist's demo is the use case; random splits let models memorize artists |
-| Tuning | Grid search, 5-fold `StratifiedGroupKFold`, scored by PR-AUC | Imbalanced classes make accuracy meaningless |
-| Thresholds | Maximize expected profit on out-of-fold predictions | False negatives ($40k) cost 4x false positives ($10k) |
-| Uncertainty | Cluster bootstrap over artists, paired comparisons | Tracks by the same artist aren't independent |
-| Interpretation | Coefficients, tree plot, permutation importance, partial dependence | |
-| Fairness | Subgroup recall/precision/calibration for niche genres, instrumental, explicit, collaborations; audio-only ablation | Proposal's question about penalizing niche music |
+| [Spotify Tracks Dataset](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset) (Kaggle) | Audio features + popularity, 114 genres | 114,000 rows |
+| [Billboard Hot 100 archive](https://github.com/utdata/rwd-billboard-data) (UT Austin) | Every weekly chart since 1958 | 32,800 songs |
 
-Models: genre baseline, logistic regression (L1/L2), CART, random forest, gradient boosting (`HistGradientBoostingClassifier`, the XGBoost/LightGBM family), and a multilayer perceptron.
+**Cleaning** removed ~35% of rows:
+* Same song listed under several genres → kept once
+* Same song released many times (single, album, "Summer Hits 2022" compilation...) → kept the most popular version, since the copies get fake ~0 popularity
+* Broken audio analysis (tempo = 0) → dropped
 
-## Repository layout
+Result: **74,377 songs · 17,469 artists · 113 genres · 12% hits**.
+
+Why not use the Spotify API directly? Spotify [shut off audio features for new apps](https://developer.spotify.com/blog/2024-11-27-changes-to-the-web-api) in Nov 2024.
+</details>
+
+<details>
+<summary><b>Models</b></summary>
+<br>
+
+| Model | Course topic | Tuned |
+|---|---|---|
+| Genre baseline | (benchmark) | nothing: predicts each genre's hit rate |
+| Logistic regression | Linear models + regularization | L1 vs L2, penalty strength C |
+| Decision tree (CART) | Trees | max depth, min leaf size |
+| Random forest | Bagging | features per split, min leaf size |
+| Gradient boosting | Boosting | learning rate, tree size, L2 penalty, early stopping |
+| Neural net (MLP) | Neural networks | layers, weight penalty, early stopping |
+</details>
+
+<details>
+<summary><b>Evaluation choices (and why)</b></summary>
+<br>
+
+| Choice | Why |
+|---|---|
+| **Split by artist**, not by song | Otherwise the model "recognizes" Drake in the test set instead of judging the song |
+| **PR-AUC**, not accuracy | Only 12% are hits, so "always say no" is 88% accurate and useless |
+| **5-fold grouped cross-validation** for tuning | The test set stays untouched until the very end |
+| **Thresholds from a profit model** | Missing a hit ($40k) hurts 4x more than a wasted campaign ($10k) |
+| **Bootstrap over artists** for confidence intervals | Songs by the same artist aren't independent |
+| **Subgroup audit** (niche genres, instrumental, explicit, collabs) | Our proposal asked whether the model is unfair to niche music |
+</details>
+
+<details>
+<summary><b>Repo layout</b></summary>
 
 ```
-├── data/
-│   ├── raw/spotify_tracks.csv              114k tracks (Kaggle, Maharshi Pandya)
-│   ├── external/billboard_hot100_songs.csv one row per Hot 100 song, 1958 to Nov 2026
-│   └── processed/tracks_clean.csv          74k cleaned tracks + Billboard match
-├── notebooks/                              00 to 04, see above
-├── src/hitpredict/
-│   ├── config.py      paths, feature lists, hit threshold, seed
-│   ├── data.py        download, cleaning, Billboard matching, splits
-│   ├── features.py    preprocessing pipeline, artist track-record features
-│   ├── models.py      model definitions, grids, grouped-CV tuning, save/load
-│   ├── evaluate.py    metrics, bootstrap CIs, profit curves, subgroup tables
-│   └── plots.py       shared style and charts
-├── scripts/run_pipeline.py                 reproduce all training headlessly
-├── models/                                 tuned models + out-of-fold predictions
-├── results/                                CV tables, test metrics, CIs, fairness tables (CSV/JSON)
-└── figures/                                every chart, PNG (ready for the report)
+spotify-hit-predictor/
+├── notebooks/          ← start here (00 to 04)
+├── src/hitpredict/     ← shared code the notebooks import
+│   ├── data.py           cleaning, Billboard matching, splits
+│   ├── features.py       preprocessing + artist history features
+│   ├── models.py         the 6 models + tuning
+│   ├── evaluate.py       metrics, bootstrap, profit, fairness
+│   └── plots.py          chart style
+├── data/               ← raw, external (Billboard), processed
+├── models/             ← trained models (so you don't have to retrain)
+├── results/            ← every table as CSV/JSON
+├── figures/            ← every chart as PNG
+└── scripts/            ← run_pipeline.py retrains everything
 ```
+</details>
 
-## Data sources
+---
 
-* **Spotify Tracks Dataset**, Maharshi Pandya, 2022. [Kaggle](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset) · [Hugging Face](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset). Collected via the Spotify Web API. BSD license.
-* **Billboard Hot 100 weekly charts**, UT Austin *Reporting with Data* project. [utdata/rwd-billboard-data](https://github.com/utdata/rwd-billboard-data).
-* Spotify stopped serving audio features to new API apps on Nov 27, 2024 ([Spotify developer blog](https://developer.spotify.com/blog/2024-11-27-changes-to-the-web-api)), which is why we use a pre-collected dataset.
+## ❓ FAQ
 
-## Limitations
+<details>
+<summary><b>What counts as a "hit"?</b></summary>
+<br>Spotify popularity ≥ 60 (0 to 100 scale, based on how many plays a song gets, weighted toward recent plays). That's about the top 12% of songs. We checked it against Billboard: songs that charted on the Hot 100 are ~6.7x more likely to be "hits" by our definition.
+</details>
 
-Popularity is a 2022 snapshot that favors recent songs; there's no release date to control for it. Audio features are Spotify's own model outputs and are no longer available for new tracks. Genre labels come from the scraper (1,000 tracks per genre), so genre base rates are partly artificial. Profit figures are illustrative assumptions. See notebook 03, Section 9 for more and for next steps.
+<details>
+<summary><b>Could a label actually use this?</b></summary>
+<br>As a <i>first filter</i>, yes. Under our cost assumptions it turns a money-losing "promote everything" strategy into a profitable one. As the <i>only</i> filter, no: most of what makes a hit (marketing, timing, virality, the artist's fan base) isn't in the audio.
+</details>
+
+<details>
+<summary><b>Isn't this going to make all music sound the same?</b></summary>
+<br>That's a real risk, and we discuss it in notebook 03. If everyone optimizes toward the model, music drifts toward today's mainstream sound, and niche genres get pushed down further (a feedback loop). We suggest ranking songs <i>within</i> their genre instead.
+</details>
+
+<details>
+<summary><b>What's next?</b></summary>
+<br>Compute our own audio features from raw audio (so it works on brand-new demos), add release dates and social buzz, and try genre-aware ranking to fix the niche-music gap.
+</details>
+
+---
+
+## 👥 Team
+
+| Name | Role |
+|---|---|
+| Ali | |
+| *(teammate)* | |
+| *(teammate)* | |
+
+<sub>Built for IEOR 142A (Machine Learning and Data Analytics), UC Berkeley, Fall 2026. Code, notebooks and write-up drafted with AI assistance (Claude), as permitted for this project. Data: Spotify Tracks Dataset (BSD license), Billboard Hot 100 archive by UT Austin.</sub>
