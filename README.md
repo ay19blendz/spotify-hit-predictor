@@ -234,10 +234,14 @@ spotify-hit-predictor/
 
 ## 👥 Team
 
-| Name | Role |
-|---|---|
-| Ali | |
-| *(teammate)* | |
-| *(teammate)* | |
+<table align="center">
+<tr>
+<td align="center"><b>Ali</b></td>
+<td align="center"><b>Ginny Li</b></td>
+<td align="center"><b>Grace Kim</b></td>
+<td align="center"><b>Kate Higgins</b></td>
+<td align="center"><b>Molly Gin</b></td>
+</tr>
+</table>
 
 <sub>Built for IEOR 142A (Machine Learning and Data Analytics), UC Berkeley, Fall 2026. Code, notebooks and write-up drafted with AI assistance (Claude), as permitted for this project. Data: Spotify Tracks Dataset (BSD license), Billboard Hot 100 archive by UT Austin.</sub>
