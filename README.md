@@ -90,12 +90,12 @@ You can also open any notebook in Colab with the button at the top of it. The fi
 **Models.** A genre-only baseline, logistic regression (L1/L2), a CART decision tree, a random forest, gradient boosting (scikit-learn's `HistGradientBoostingClassifier`), and a neural net (MLP).
 
 **Evaluation.**
-- We split train and test by artist so the model can't just recognize artists it has already seen.
-- We tuned hyperparameters with 5-fold cross-validation, also grouped by artist, and didn't touch the test set until the end.
-- We used PR-AUC instead of accuracy because only 12% of songs are hits. A model that always says "not a hit" would be 88% accurate.
-- We picked each model's decision threshold by maximizing profit on out-of-fold predictions, since missing a hit costs more than a wasted campaign.
+- Split train and test by artist so the model can't just recognize artists it has already seen.
+- Tuned hyperparameters with 5-fold cross-validation, also grouped by artist, and didn't touch the test set until the end.
+- Used PR-AUC instead of accuracy because only 12% of songs are hits. A model that always says "not a hit" would be 88% accurate.
+- Picked each model's decision threshold by maximizing profit on out-of-fold predictions, since missing a hit costs more than a wasted campaign.
 - Confidence intervals come from bootstrapping over artists.
-- We checked performance separately for niche genres, instrumental tracks, explicit tracks and collaborations.
+- Checked performance separately for niche genres/instrumental tracks/explicit tracks/collaborations.
 
 ## Limitations
 
