@@ -3,7 +3,7 @@
 # Predicting Spotify Hits from Audio Features
 
 IEOR 142A final project, UC Berkeley, Fall 2026
-Ali, Ginny Li, Grace Kim, Kate Higginbotham, Molly Gin
+Ali Younis, Ginny Li, Grace Kim, Kate Higginbotham, Molly Gin
 
 Labels spend a lot of money promoting new releases, and most of them flop. We wanted to see if you could tell a song is going to be a hit just from how it sounds, before anyone has heard it. We used about 74,000 songs from Spotify, defined a "hit" as popularity 60 or higher (roughly the top 12%), and compared six classification models. To make it realistic, the test set only contains artists the models never saw during training, so it's like scoring a demo from a new artist.
 
