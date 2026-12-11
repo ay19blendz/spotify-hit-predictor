@@ -1,5 +1,3 @@
-<img src="figures/banner.png" alt="Can a demo sound like a hit?" width="100%">
-
 # Predicting Spotify Hits from Audio Features
 
 IEOR 142A final project, UC Berkeley, Fall 2026
